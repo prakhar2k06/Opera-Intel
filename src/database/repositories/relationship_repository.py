@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import select
@@ -110,27 +110,24 @@ class RelationshipRepository:
             relationship_model, relationship_type, source_asset, target_asset
         )
 
-    def get_all(self) -> list[Relationship]:
+    def get_all(
+        self,
+        assets_by_id: dict[UUID, Asset],
+        relationship_type_by_id: dict[UUID, RelationshipType],
+    ) -> list[Relationship]:
         relationship_models: Sequence[RelationshipModel] = self.session.scalars(
             select(RelationshipModel)
         ).all()
 
-        relationships: list = []
+        relationships: list[Relationship] = []
 
         for relationship_model in relationship_models:
-            relationship_type: RelationshipType = (
-                self.relationship_type_repository.get_by_id(
-                    relationship_model.relationship_type_id
-                )
-            )
+            relationship_type: RelationshipType = relationship_type_by_id[
+                relationship_model.relationship_type_id
+            ]
 
-            source_asset: Asset = self.asset_repository.get_by_id(
-                relationship_model.source_asset_id
-            )
-
-            target_asset: Asset = self.asset_repository.get_by_id(
-                relationship_model.target_asset_id
-            )
+            source_asset: Asset = assets_by_id[relationship_model.source_asset_id]
+            target_asset: Asset = assets_by_id[relationship_model.target_asset_id]
 
             relationship: Relationship = self.relationship_mapper.to_domain(
                 relationship_model, relationship_type, source_asset, target_asset

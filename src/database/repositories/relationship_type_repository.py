@@ -1,5 +1,7 @@
+from collections.abc import Sequence
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.domain.assets.asset_type import AssetType
@@ -95,6 +97,33 @@ class RelationshipTypeRepository:
         return self.relationship_type_mapper.to_domain(
             relationship_type_model, source_asset_type, target_asset_type
         )
+
+    def get_all(
+        self, asset_types_by_id: dict[UUID, AssetType]
+    ) -> list[RelationshipType]:
+        relationship_type_models: Sequence[RelationshipTypeModel] = (
+            self.session.scalars(select(RelationshipTypeModel)).all()
+        )
+
+        relationship_types: list[RelationshipType] = []
+
+        for relationship_type_model in relationship_type_models:
+            source_asset_type: AssetType = asset_types_by_id[
+                relationship_type_model.source_asset_type_id
+            ]
+            target_asset_type: AssetType = asset_types_by_id[
+                relationship_type_model.target_asset_type_id
+            ]
+
+            relationship_type: RelationshipType = (
+                self.relationship_type_mapper.to_domain(
+                    relationship_type_model, source_asset_type, target_asset_type
+                )
+            )
+
+            relationship_types.append(relationship_type)
+
+        return relationship_types
 
     def delete(self, relationship_type: RelationshipType) -> None:
         relationship_type_model: RelationshipTypeModel | None = self.session.get(

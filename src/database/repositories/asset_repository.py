@@ -1,4 +1,4 @@
-from typing import Sequence
+from collections.abc import Sequence
 from uuid import UUID
 
 from sqlalchemy import select
@@ -88,7 +88,7 @@ class AssetRepository:
         )
         return asset
 
-    def get_all(self) -> list[Asset]:
+    def get_all(self, asset_types_by_id: dict[UUID, AssetType]) -> list[Asset]:
         asset_models: Sequence[AssetModel] = self.session.scalars(
             select(AssetModel)
         ).all()
@@ -96,9 +96,7 @@ class AssetRepository:
         assets: list[Asset] = []
 
         for asset_model in asset_models:
-            asset_type: AssetType = self.asset_type_repository.get_by_id(
-                asset_model.asset_type_id
-            )
+            asset_type: AssetType = asset_types_by_id[asset_model.asset_type_id]
 
             current_state = None
             if asset_model.current_state:

@@ -1,5 +1,7 @@
+from collections.abc import Sequence
 from uuid import UUID
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ...domain.assets.asset_type import AssetType
@@ -36,6 +38,19 @@ class AssetTypeRepository:
 
         asset_type: AssetType = self.asset_type_mapper.to_domain(asset_type_model)
         return asset_type
+
+    def get_all(self) -> list[AssetType]:
+        asset_type_models: Sequence[AssetTypeModel] = self.session.scalars(
+            select(AssetTypeModel)
+        ).all()
+
+        asset_types: list[AssetType] = []
+
+        for asset_type_model in asset_type_models:
+            asset_type: AssetType = self.asset_type_mapper.to_domain(asset_type_model)
+            asset_types.append(asset_type)
+
+        return asset_types
 
     def delete(self, asset_type: AssetType) -> None:
         asset_type_model: AssetTypeModel | None = self.session.get(
