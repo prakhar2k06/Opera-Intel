@@ -2,34 +2,17 @@ from uuid import UUID
 
 from sqlalchemy.orm import Session
 
-from src.domain.assets.asset import Asset
-from src.domain.assets.asset_type import AssetType
-from src.domain.relationships.relationship import Relationship
-from src.domain.relationships.relationship_type import RelationshipType
-
-from ...database.repositories.asset_repository import AssetRepository
-from ...database.repositories.asset_type_repository import AssetTypeRepository
-from ...database.repositories.exceptions import (
-    AssetNotFoundException,
-    RelationshipTypeNotFoundException,
-)
-from ...database.repositories.relationship_repository import RelationshipRepository
-from ...database.repositories.relationship_type_repository import (
-    RelationshipTypeRepository,
-)
+from ...domain.assets.asset import Asset
 from ...domain.graph.operational_graph import OperationalGraph
+from ...domain.relationships.relationship_type import RelationshipType
+from .operational_graph_loader import OperationalGraphLoader
 
 
 class OperationalGraphService:
     def __init__(self, session: Session) -> None:
         self.session: Session = session
-        self.asset_repository: AssetRepository = AssetRepository(session)
-        self.relationship_repository: RelationshipRepository = RelationshipRepository(
+        self.operational_graph_loader: OperationalGraphLoader = OperationalGraphLoader(
             session
-        )
-        self.asset_type_repository: AssetTypeRepository = AssetTypeRepository(session)
-        self.relationship_type_repository: RelationshipTypeRepository = (
-            RelationshipTypeRepository(session)
         )
 
     def get_neighbors(self, asset_id: UUID) -> set[Asset]:
@@ -37,9 +20,11 @@ class OperationalGraphService:
             graph: OperationalGraph
             assets_by_id: dict[UUID, Asset]
             relationship_types_by_id: dict[UUID, RelationshipType]
-            graph, assets_by_id, relationship_types_by_id = self._load_graph()
+            graph, assets_by_id, relationship_types_by_id = (
+                self.operational_graph_loader.load_graph()
+            )
 
-            asset: Asset = self._resolve_asset(asset_id, assets_by_id)
+            asset: Asset = OperationalGraphLoader.resolve_asset(asset_id, assets_by_id)
 
             return graph.get_neighbors(asset)
 
@@ -53,14 +38,16 @@ class OperationalGraphService:
             graph: OperationalGraph
             assets_by_id: dict[UUID, Asset]
             relationship_types_by_id: dict[UUID, RelationshipType]
-            graph, assets_by_id, relationship_types_by_id = self._load_graph()
+            graph, assets_by_id, relationship_types_by_id = (
+                self.operational_graph_loader.load_graph()
+            )
 
-            asset: Asset = self._resolve_asset(asset_id, assets_by_id)
+            asset: Asset = OperationalGraphLoader.resolve_asset(asset_id, assets_by_id)
 
             relationship_types = None
             if relationship_type_ids:
                 relationship_types: set[RelationshipType] = (
-                    self._resolve_relationship_types(
+                    OperationalGraphLoader.resolve_relationship_types(
                         relationship_type_ids, relationship_types_by_id
                     )
                 )
@@ -77,14 +64,16 @@ class OperationalGraphService:
             graph: OperationalGraph
             assets_by_id: dict[UUID, Asset]
             relationship_types_by_id: dict[UUID, RelationshipType]
-            graph, assets_by_id, relationship_types_by_id = self._load_graph()
+            graph, assets_by_id, relationship_types_by_id = (
+                self.operational_graph_loader.load_graph()
+            )
 
-            asset: Asset = self._resolve_asset(asset_id, assets_by_id)
+            asset: Asset = OperationalGraphLoader.resolve_asset(asset_id, assets_by_id)
 
             relationship_types = None
             if relationship_type_ids:
                 relationship_types: set[RelationshipType] = (
-                    self._resolve_relationship_types(
+                    OperationalGraphLoader.resolve_relationship_types(
                         relationship_type_ids, relationship_types_by_id
                     )
                 )
@@ -101,15 +90,21 @@ class OperationalGraphService:
             graph: OperationalGraph
             assets_by_id: dict[UUID, Asset]
             relationship_types_by_id: dict[UUID, RelationshipType]
-            graph, assets_by_id, relationship_types_by_id = self._load_graph()
+            graph, assets_by_id, relationship_types_by_id = (
+                self.operational_graph_loader.load_graph()
+            )
 
-            source_asset: Asset = self._resolve_asset(source_id, assets_by_id)
-            target_asset: Asset = self._resolve_asset(target_id, assets_by_id)
+            source_asset: Asset = OperationalGraphLoader.resolve_asset(
+                source_id, assets_by_id
+            )
+            target_asset: Asset = OperationalGraphLoader.resolve_asset(
+                target_id, assets_by_id
+            )
 
             relationship_types = None
             if relationship_type_ids:
                 relationship_types: set[RelationshipType] = (
-                    self._resolve_relationship_types(
+                    OperationalGraphLoader.resolve_relationship_types(
                         relationship_type_ids, relationship_types_by_id
                     )
                 )
@@ -126,15 +121,21 @@ class OperationalGraphService:
             graph: OperationalGraph
             assets_by_id: dict[UUID, Asset]
             relationship_types_by_id: dict[UUID, RelationshipType]
-            graph, assets_by_id, relationship_types_by_id = self._load_graph()
+            graph, assets_by_id, relationship_types_by_id = (
+                self.operational_graph_loader.load_graph()
+            )
 
-            source_asset: Asset = self._resolve_asset(source_id, assets_by_id)
-            target_asset: Asset = self._resolve_asset(target_id, assets_by_id)
+            source_asset: Asset = OperationalGraphLoader.resolve_asset(
+                source_id, assets_by_id
+            )
+            target_asset: Asset = OperationalGraphLoader.resolve_asset(
+                target_id, assets_by_id
+            )
 
             relationship_types = None
             if relationship_type_ids:
                 relationship_types: set[RelationshipType] = (
-                    self._resolve_relationship_types(
+                    OperationalGraphLoader.resolve_relationship_types(
                         relationship_type_ids, relationship_types_by_id
                     )
                 )
@@ -146,69 +147,16 @@ class OperationalGraphService:
             graph: OperationalGraph
             assets_by_id: dict[UUID, Asset]
             relationship_types_by_id: dict[UUID, RelationshipType]
-            graph, assets_by_id, relationship_types_by_id = self._load_graph()
+            graph, assets_by_id, relationship_types_by_id = (
+                self.operational_graph_loader.load_graph()
+            )
 
             relationship_types = None
             if relationship_type_ids:
                 relationship_types: set[RelationshipType] = (
-                    self._resolve_relationship_types(
+                    OperationalGraphLoader.resolve_relationship_types(
                         relationship_type_ids, relationship_types_by_id
                     )
                 )
 
             return graph.has_cycle(relationship_types)
-
-    def _load_graph(
-        self,
-    ) -> tuple[OperationalGraph, dict[UUID, Asset], dict[UUID, RelationshipType]]:
-        asset_types: list[AssetType] = self.asset_type_repository.get_all()
-        asset_types_by_id: dict[UUID, AssetType] = {
-            asset_type.id: asset_type for asset_type in asset_types
-        }
-
-        relationship_types: list[RelationshipType] = (
-            self.relationship_type_repository.get_all(asset_types_by_id)
-        )
-        relationship_types_by_id: dict[UUID, RelationshipType] = {
-            relationship_type.id: relationship_type
-            for relationship_type in relationship_types
-        }
-
-        assets: list[Asset] = self.asset_repository.get_all(asset_types_by_id)
-        assets_by_id: dict[UUID, Asset] = {asset.id: asset for asset in assets}
-
-        relationships: list[Relationship] = self.relationship_repository.get_all(
-            assets_by_id, relationship_types_by_id
-        )
-
-        graph: OperationalGraph = OperationalGraph.reconstruct_graph(
-            assets, relationships
-        )
-
-        return graph, assets_by_id, relationship_types_by_id
-
-    def _resolve_asset(asset_id: UUID, assets_by_id: dict[UUID, Asset]) -> Asset | None:
-        asset: Asset | None = assets_by_id.get(asset_id)
-
-        if asset is None:
-            raise AssetNotFoundException
-
-        return asset
-
-    def _resolve_relationship_types(
-        self,
-        relationship_type_ids: set[UUID],
-        relationship_types_by_id: dict[UUID, RelationshipType],
-    ) -> set[RelationshipType] | None:
-        relationship_types: set = set()
-        for relationship_type_id in relationship_type_ids:
-            relationship_type: RelationshipType | None = relationship_types_by_id.get(
-                relationship_type_id
-            )
-
-            if not relationship_type:
-                raise RelationshipTypeNotFoundException
-
-            relationship_types.add(relationship_type)
-
-        return relationship_types
