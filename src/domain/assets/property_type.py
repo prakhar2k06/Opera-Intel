@@ -26,3 +26,29 @@ class PropertyType(Enum):
             return type(value) is datetime
 
         return False
+
+    def is_numeric(self) -> bool:
+        return self == PropertyType.INTEGER or self == PropertyType.FLOAT
+
+    def can_accept_other(self, other) -> bool:
+        if self == PropertyType.STRING:
+            return other == PropertyType.STRING
+
+        if self == PropertyType.INTEGER:
+            return other == PropertyType.INTEGER
+
+        if self == PropertyType.FLOAT:
+            return other == PropertyType.INTEGER or other == PropertyType.FLOAT
+
+        if self == PropertyType.BOOLEAN:
+            return other == PropertyType.BOOLEAN
+
+        if self == PropertyType.DATETIME:
+            return other == PropertyType.DATETIME
+
+    def supports_delta(self) -> bool:
+        return (
+            self == PropertyType.INTEGER
+            or self == PropertyType.FLOAT
+            or self == PropertyType.DATETIME
+        )
