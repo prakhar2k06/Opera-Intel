@@ -4,3 +4,7 @@ class InvalidPropagationRuleDefinitionException(Exception):
 
 class InvalidPropagationTriggerDefinitionException(Exception):
     pass
+
+
+class InvalidPropagationActionDefinitionException(Exception):
+    pass
