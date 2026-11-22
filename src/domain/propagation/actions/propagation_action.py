@@ -1,5 +1,13 @@
-from abc import ABC
+from abc import ABC, abstractmethod
+
+from ...assets.asset import Asset
+from ...assets.property import Property
+from ...events.domain_event import DomainEvent
 
 
 class PropagationAction(ABC):
-    pass
+    property: Property
+
+    @abstractmethod
+    def calculate_value(event: DomainEvent, target_asset: Asset) -> object:
+        pass
