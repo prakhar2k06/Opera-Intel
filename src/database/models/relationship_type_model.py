@@ -8,6 +8,7 @@ from .base import Base
 
 if TYPE_CHECKING:
     from .asset_type_model import AssetTypeModel
+    from .propagation_rule_model import PropagationRuleModel
 
 
 class RelationshipTypeModel(Base):
@@ -31,5 +32,8 @@ class RelationshipTypeModel(Base):
     target_asset_type_id: Mapped[UUID] = mapped_column(ForeignKey("asset_types.id"))
     target_asset_type: Mapped["AssetTypeModel"] = relationship(
         foreign_keys=[target_asset_type_id]
+    )
+    propagation_rules: Mapped[list["PropagationRuleModel"]] = relationship(
+        back_propagates="relationship_type"
     )
     is_bidirectional: Mapped[bool]
