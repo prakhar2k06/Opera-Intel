@@ -152,7 +152,12 @@ class RuleMapper:
             target_state=target_state_model,
         )
 
-    def to_domain(self, rule_model: RuleModel, target_state: State, properties) -> Rule:
+    def to_domain(
+        self,
+        rule_model: RuleModel,
+        target_state: State,
+        properties: dict[str, Property],
+    ) -> Rule:
         trigger_event = self.name_to_event.get(rule_model.trigger)
 
         if trigger_event is None:
