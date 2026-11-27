@@ -9,5 +9,5 @@ class PropagationAction(ABC):
     property: Property
 
     @abstractmethod
-    def calculate_value(event: DomainEvent, target_asset: Asset) -> object:
+    def calculate_value(self, event: DomainEvent, target_asset: Asset) -> object:
         pass
