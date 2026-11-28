@@ -34,6 +34,6 @@ class RelationshipTypeModel(Base):
         foreign_keys=[target_asset_type_id]
     )
     propagation_rules: Mapped[list["PropagationRuleModel"]] = relationship(
-        back_propagates="relationship_type"
+        back_populates="relationship_type"
     )
     is_bidirectional: Mapped[bool]

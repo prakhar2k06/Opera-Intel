@@ -12,3 +12,7 @@ class RelationshipTypeNotFoundException(Exception):
 
 class RelationshipNotFoundException(Exception):
     pass
+
+
+class PropagationRuleNotFoundException(Exception):
+    pass
