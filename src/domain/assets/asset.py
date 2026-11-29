@@ -67,7 +67,7 @@ class Asset:
     def __hash__(self) -> int:
         return hash(self.id)
 
-    def transition(self, target: State) -> None:
+    def transition(self, target: State) -> bool:
         if not isinstance(target, State):
             raise InvalidTargetStateException
 
@@ -76,6 +76,9 @@ class Asset:
 
         if target not in self.asset_type.states:
             raise InvalidTargetStateException
+
+        if self.current_state == target:
+            return False
 
         if not self.asset_type.can_transition(self.current_state, target):
             raise InvalidAssetStateTransitionException
@@ -88,8 +91,9 @@ class Asset:
                 asset=self, previous_state=previous_state, new_state=target
             )
         )
+        return True
 
-    def update_property(self, property_name: str, new_value) -> None:
+    def update_property(self, property_name: str, new_value) -> bool:
         if property_name not in self.asset_type.properties:
             raise UnknownPropertyException
 
@@ -101,7 +105,7 @@ class Asset:
         previous_value = self.properties[property_name]
 
         if previous_value == new_value:
-            return
+            return False
 
         self.properties[property_name] = new_value
 
@@ -113,6 +117,7 @@ class Asset:
                 new_value=new_value,
             )
         )
+        return True
 
     def pull_domain_events(self) -> list:
         events: list[DomainEvent] = list(self._domain_events)

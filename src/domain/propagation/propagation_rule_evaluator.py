@@ -10,7 +10,7 @@ class PropagationRuleEvaluator:
         domain_event: DomainEvent,
         relationship: Relationship,
         propagation_rules: list[PropagationRule],
-    ) -> None:
+    ) -> bool:
         for rule in propagation_rules:
             if not rule.trigger.matches(domain_event):
                 continue
@@ -24,11 +24,14 @@ class PropagationRuleEvaluator:
                 domain_event, relationship.target_asset
             )
 
-            if updated_value == Sentinel.UNDEFINED:
+            if updated_value is Sentinel.UNDEFINED:
                 break
 
-            relationship.target_asset.update_property(
+            if relationship.target_asset.update_property(
                 rule.action.property.name, updated_value
-            )
+            ):
+                return True
 
             break
+
+        return False

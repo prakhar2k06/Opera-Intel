@@ -4,7 +4,7 @@ from ..events.domain_event import DomainEvent
 
 
 class RuleEvaluator:
-    def evaluate(self, domain_event: DomainEvent) -> None:
+    def evaluate(self, domain_event: DomainEvent) -> bool:
         asset: Asset = domain_event.asset
         asset_type: AssetType = asset.asset_type
 
@@ -15,6 +15,9 @@ class RuleEvaluator:
             if not rule.condition.evaluate(asset):
                 continue
 
-            asset.transition(rule.action.transition_to)
+            if asset.transition(rule.action.transition_to):
+                return True
 
             break
+
+        return False
