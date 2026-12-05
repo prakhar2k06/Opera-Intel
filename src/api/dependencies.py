@@ -4,6 +4,7 @@ from fastapi import Depends
 
 from ..application.services.asset_service import AssetService
 from ..application.services.asset_type_service import AssetTypeService
+from ..application.services.propagation_rule_service import PropagationRuleService
 from ..application.services.relationship_service import RelationshipService
 from ..application.services.relationship_type_service import RelationshipTypeService
 from ..database.db import Session
@@ -33,6 +34,10 @@ def get_relationship_service(session: SessionDep) -> RelationshipService:
     return RelationshipService(session)
 
 
+def get_propagation_rule_service(session: SessionDep) -> PropagationRuleService:
+    return PropagationRuleService(session)
+
+
 AssetTypeServiceDep: TypeAlias = Annotated[
     AssetTypeService, Depends(get_asset_type_service)
 ]
@@ -45,4 +50,8 @@ RelationshipTypeServiceDep: TypeAlias = Annotated[
 
 RelationshipServiceDep: TypeAlias = Annotated[
     RelationshipService, Depends(get_relationship_service)
+]
+
+PropagationRuleServiceDep: TypeAlias = Annotated[
+    PropagationRuleService, Depends(get_propagation_rule_service)
 ]
