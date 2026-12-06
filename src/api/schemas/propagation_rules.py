@@ -158,7 +158,7 @@ SetConstantActionRequest.model_rebuild()
 
 
 class CreatePropagationRuleRequest(BaseModel):
-    relationship_type: UUID
+    relationship_type_id: UUID
     trigger: PropagationTriggerRequest
     condition: ConditionRequest | None = None
     action: PropagationActionRequest

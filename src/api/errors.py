@@ -1,9 +1,11 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
+from ..application.engine import exceptions as engine_exc
 from ..database.repositories import exceptions as repo_exc
 from ..domain.assets import exceptions as asset_exc
 from ..domain.graph import exceptions as graph_exc
+from ..domain.propagation import exceptions as propagation_rule_exc
 from ..domain.relationships import exceptions as relationship_exc
 from ..domain.rules import exceptions as rule_exc
 
@@ -14,6 +16,8 @@ def register_exception_handlers(app: FastAPI) -> None:
     register_graph_exception_handlers(app)
     register_relationship_exception_handlers(app)
     register_rule_exception_handlers(app)
+    register_propagation_rule_exception_handler(app)
+    register_engine_exception_handlers(app)
 
 
 def register_repo_exception_handlers(app: FastAPI) -> None:
@@ -59,6 +63,18 @@ def register_repo_exception_handlers(app: FastAPI) -> None:
             content={
                 "code": "relationship_not_found",
                 "message": "Relationship not found.",
+            },
+        )
+
+    @app.exception_handler(repo_exc.PropagationRuleNotFoundException)
+    def propagation_rule_not_found_exception_handler(
+        request: Request, exc: repo_exc.PropagationRuleNotFoundException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={
+                "code": "propagation_rule_not_found",
+                "message": "PropagationRule not found",
             },
         )
 
@@ -370,7 +386,7 @@ def register_relationship_exception_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(relationship_exc.SelfRelationshipException)
     def self_relationship_expection_handler(
-        request: Request, exc: relationship_exc.InvalidRelationshipAssetException
+        request: Request, exc: relationship_exc.SelfRelationshipException
     ) -> JSONResponse:
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -427,5 +443,78 @@ def register_rule_exception_handlers(app: FastAPI) -> None:
             content={
                 "code": "invalid_action_definition",
                 "message": "Invalid action definition provided.",
+            },
+        )
+
+
+def register_propagation_rule_exception_handler(app: FastAPI) -> None:
+    @app.exception_handler(
+        propagation_rule_exc.InvalidPropagationRuleDefinitionException
+    )
+    def invalid_propagation_rule_definition_exception_handler(
+        request: Request,
+        exc: propagation_rule_exc.InvalidPropagationRuleDefinitionException,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={
+                "code": "invalid_propagation_rule_definition",
+                "message": "Invalid PropagationRule definition provided.",
+            },
+        )
+
+    @app.exception_handler(
+        propagation_rule_exc.InvalidPropagationTriggerDefinitionException
+    )
+    def invalid_propagation_trigger_definition_exception_handler(
+        request: Request,
+        exc: propagation_rule_exc.InvalidPropagationTriggerDefinitionException,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={
+                "code": "invalid_propagation_trigger_definition",
+                "message": "Invalid PropagationTrigger definition provided.",
+            },
+        )
+
+    @app.exception_handler(
+        propagation_rule_exc.InvalidPropagationActionDefinitionException
+    )
+    def invalid_propagation_action_definition_exception_handler(
+        request: Request,
+        exc: propagation_rule_exc.InvalidPropagationActionDefinitionException,
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={
+                "code": "invalid_propagation_action_definition",
+                "message": "Invalid PropagationAction definition provided.",
+            },
+        )
+
+
+def register_engine_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(engine_exc.CascadeLimitExceededException)
+    def cascade_limit_exceeded_exception_handler(
+        request: Request, exc: engine_exc.CascadeLimitExceededException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "code": "cascade_limit_exceeded",
+                "message": "The requested update/transition caused too many events.",
+            },
+        )
+
+    @app.exception_handler(engine_exc.InvalidEngineDefinition)
+    def invalid_engine_definition_exception_handler(
+        request: Request, exc: engine_exc.InvalidEngineDefinition
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={
+                "code": "invalid_engine_definition",
+                "message": "Invalid engine definition provided.",
             },
         )

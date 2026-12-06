@@ -17,8 +17,8 @@ class StateChangedPropagationTriggerDefinition:
 
 
 PropagationTriggerDefinition: TypeAlias = (
-    StateChangedPropagationTriggerDefinition
-    | PropertyChangedPropagationTriggerDefinition
+    PropertyChangedPropagationTriggerDefinition
+    | StateChangedPropagationTriggerDefinition
 )
 
 

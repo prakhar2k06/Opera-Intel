@@ -77,7 +77,7 @@ class PropagationRuleService:
 
         if isinstance(trigger, PropertyChangedPropagationTriggerDefinition):
             property: Property | None = source_asset_type.properties.get(
-                trigger.property
+                trigger.property_name
             )
 
             if property is None:

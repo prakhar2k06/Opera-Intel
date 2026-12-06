@@ -11,7 +11,7 @@ from ..schemas.relationship_types import (
     RelationshipTypeResponse,
 )
 
-router = APIRouter(prefix="/relationship_types", tags=["relationship_types"])
+router = APIRouter(prefix="/relationship-types", tags=["relationship-types"])
 
 
 @router.post("/")
