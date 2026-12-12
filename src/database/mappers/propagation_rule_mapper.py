@@ -252,7 +252,7 @@ class PropagationRuleMapper:
 
         elif json["type"] == "set_constant_action":
             property: Property = properties[json["property"]]
-            value: datetime = datetime.fromisoformat(json["constant"])
+            value: datetime = json["constant"]
             if property.property_type == PropertyType.DATETIME:
                 value: datetime = datetime.fromisoformat(value)
             return SetConstantAction(property, value)

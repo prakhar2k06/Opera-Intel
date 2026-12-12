@@ -78,6 +78,30 @@ def register_repo_exception_handlers(app: FastAPI) -> None:
             },
         )
 
+    @app.exception_handler(repo_exc.RelationshipAlreadyExistsException)
+    def relationship_already_exists_exception_handler(
+        request: Request, exc: repo_exc.RelationshipAlreadyExistsException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "code": "relationship_exists",
+                "message": "This Relationship already exists",
+            },
+        )
+
+    @app.exception_handler(repo_exc.RelationshipTypeAlreadyExistsException)
+    def relationship_type_already_exists_exception_handler(
+        request: Request, exc: repo_exc.RelationshipTypeAlreadyExistsException
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "code": "relationship_type_exists",
+                "message": "This RelationshipType already exists",
+            },
+        )
+
 
 def register_asset_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(asset_exc.DuplicatePropertyException)

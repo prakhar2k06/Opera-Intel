@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from src.domain.assets.asset import Asset
@@ -15,6 +15,7 @@ from ..models.relationship_type_model import RelationshipTypeModel
 from .asset_repository import AssetRepository
 from .exceptions import (
     AssetNotFoundException,
+    RelationshipAlreadyExistsException,
     RelationshipNotFoundException,
     RelationshipTypeNotFoundException,
 )
@@ -37,6 +38,18 @@ class RelationshipRepository:
         )
 
         if not relationship_model:
+            query = select(
+                exists().where(
+                    RelationshipModel.relationship_type_id
+                    == relationship.relationship_type.id,
+                    RelationshipModel.source_asset_id == relationship.source_asset.id,
+                    RelationshipModel.target_asset_id == relationship.target_asset.id,
+                )
+            )
+
+            if self.session.scalar(query):
+                raise RelationshipAlreadyExistsException
+
             relationship_type_model: RelationshipTypeModel | None = self.session.get(
                 RelationshipTypeModel,
                 relationship.relationship_type.id,

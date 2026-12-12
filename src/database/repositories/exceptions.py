@@ -16,3 +16,11 @@ class RelationshipNotFoundException(Exception):
 
 class PropagationRuleNotFoundException(Exception):
     pass
+
+
+class RelationshipAlreadyExistsException(Exception):
+    pass
+
+
+class RelationshipTypeAlreadyExistsException(Exception):
+    pass
